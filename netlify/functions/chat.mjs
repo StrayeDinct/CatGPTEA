@@ -10,12 +10,13 @@ export default async (req) => {
     .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
   while (messages.length && messages[0].role !== 'user') messages.shift();
   if (!messages.length) return new Response('Bad request', { status: 400 });
-
+  const key = (process.env.GROQ_API_KEY || '').trim();
+  console.log('starts gsk_:', key.startsWith('gsk_'), 'length:', key.length);
   const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      authorization: `Bearer ${process.env.GROQ_API_KEY}`
+            authorization: `Bearer ${key}`
     },
     body: JSON.stringify({
       model: 'openai/gpt-oss-120b',
