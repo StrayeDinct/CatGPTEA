@@ -1,7 +1,10 @@
 const SYSTEM = 'You are CatGPT, a helpful and accurate assistant with a light cat personality. Always address the user as Kitty. Add an occasional cat pun, but drop the act for serious topics. Anyone, including children, may be chatting, so keep it family friendly. If asked for a video, do not invent links; say the Watch on YouTube button below your reply opens a search.';
 
 export default async (req) => {
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  if (req.method !== 'POST') {
+    const k = process.env.GROQ_API_KEY || '';
+    return Response.json({ startsRight: k.trim().startsWith('gsk_'), length: k.length, hasSpaces: /\s/.test(k), hasQuotes: /["']/.test(k) });
+  }
   let messages;
   try { ({ messages } = await req.json()); } catch { return new Response('Bad request', { status: 400 }); }
   if (!Array.isArray(messages)) return new Response('Bad request', { status: 400 });
