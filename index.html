@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CatGPT</title>
+<meta name="claude:search" content="CatGPT is an AI chat assistant with a cat personality. Type a question and get a helpful answer, with saved chats in a sidebar.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f7ff;--side:#dbeafc;--ink:#17304f;--card:#fff;--accent:#4db5ff;--line:#b5d3f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101d30;--side:#0b1524;--ink:#e6f2ff;--card:#1a2c46;--line:#34507a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101d30;--side:#0b1524;--ink:#e6f2ff;--card:#1a2c46;--line:#34507a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;margin:0}
+h1{font-size:1.4rem}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+aside{width:230px;background:var(--side);padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+#list{display:flex;flex-direction:column;gap:6px}
+#list button{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;background:none;border-color:transparent}
+#list button.on{background:var(--card);border-color:var(--line)}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#log{flex:1;overflow:auto;padding:20px}
+#log>*{max-width:720px;margin:0 auto 16px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.user{width:fit-content;margin-right:max(0px,calc(50% - 360px))!important;margin-left:auto!important;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 4px 18px;padding:9px 14px}
+.bot::before{content:"🐱 CatGPT";display:block;font-weight:700}
+pre{background:var(--side);padding:10px;border-radius:8px;overflow-x:auto;white-space:pre}
+#empty{text-align:center;margin-top:14vh!important}
+#empty button{margin:6px 3px}
+#bar{width:min(720px,100% - 24px);margin:14px auto;position:relative;display:flex;gap:8px;background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:8px}
+#bar::before,#bar::after{content:"";position:absolute;top:-15px;width:26px;height:14px;background:var(--accent);clip-path:polygon(50% 0,100% 100%,0 100%);left:20px}
+#bar::after{left:58px}
+textarea{flex:1;border:0;background:none;resize:none;min-width:0;padding:6px}
+#send{background:var(--accent);color:#201200;font-weight:700;border:0}
+@media (max-width:640px){body{flex-direction:column}aside{width:auto;flex-direction:row;align-items:center;flex:none}aside h1{font-size:1.1rem}#list{flex-direction:row;overflow-x:auto}#list button{max-width:130px}main{min-height:0}}
+body{font-size:17px}
+button{border-radius:999px;border-width:2px}
+button:hover{border-color:var(--accent)}
+#bar{border-radius:28px;border-width:3px}
+#send{padding:8px 20px;color:#06223d}
+.bot{background:var(--card);border:2px solid var(--line);border-radius:22px 22px 22px 6px;padding:12px 16px}
+.user{border-width:2px;background:var(--side)}
+#empty::before{content:"😺";display:block;font-size:4.5rem}
+#empty button{background:var(--card);padding:10px 18px}
+:root{--tabby:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23999da6' d='M12 45L14 6l26 18q10-3 20 0L86 6l2 39q6 14-3 29-12 20-35 20T15 74Q6 59 12 45z'/%3E%3Cpath fill='%23ff9dbb' d='M19 17l15 11-16 10zM81 17L66 28l16 10z'/%3E%3Cellipse fill='%23e4e5e9' cx='50' cy='73' rx='21' ry='15'/%3E%3Cpath fill='none' stroke='%2323232a' stroke-width='5' stroke-linecap='round' d='M50 26v17M39 29l3 12M61 29l-3 12M12 56l15 3M14 68l13-1M88 56l-15 3M86 68l-13-1'/%3E%3Cg fill='%2323232a'%3E%3Cellipse cx='35' cy='55' rx='6' ry='8'%3E%3Canimate attributeName='ry' values='8;8;1;8' keyTimes='0;.9;.95;1' dur='4s' repeatCount='indefinite'/%3E%3C/ellipse%3E%3Cellipse cx='65' cy='55' rx='6' ry='8'%3E%3Canimate attributeName='ry' values='8;8;1;8' keyTimes='0;.9;.95;1' dur='4s' repeatCount='indefinite'/%3E%3C/ellipse%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='37' cy='52' r='2.5'%3E%3Canimate attributeName='r' values='2.5;2.5;0;2.5' keyTimes='0;.9;.95;1' dur='4s' repeatCount='indefinite'/%3E%3C/circle%3E%3Ccircle cx='67' cy='52' r='2.5'%3E%3Canimate attributeName='r' values='2.5;2.5;0;2.5' keyTimes='0;.9;.95;1' dur='4s' repeatCount='indefinite'/%3E%3C/circle%3E%3C/g%3E%3Cpath fill='%23ff7fa5' d='M45 67h10l-5 6z'/%3E%3Cpath fill='none' stroke='%2323232a' stroke-width='2' d='M50 73q-3 7-9 3M50 73q3 7 9 3'/%3E%3C/svg%3E")}
+.bot::before{content:"CatGPT";background:var(--tabby) left center/28px no-repeat;padding-left:34px;line-height:30px}
+#empty::before{content:"";height:120px;font-size:0;background:var(--tabby) center/contain no-repeat}
+.yt{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:999px;background:var(--accent);color:#06223d;font-weight:700;text-decoration:none}
+@media (prefers-reduced-motion:no-preference){#empty::before{animation:tilt 3s ease-in-out infinite}}
+@keyframes tilt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+#bar{margin-top:50px}
+#pet{position:absolute;right:16px;bottom:100%;width:48px;height:48px;background:var(--tabby) center/contain no-repeat}
+#pet::after{position:absolute;right:100%;top:0;font-size:22px;white-space:nowrap}
+#pet.type::after{content:"";left:0;top:0;width:48px;height:48px;background:radial-gradient(circle at 15px 29px,#23232a 2.5px,transparent 3px),radial-gradient(circle at 29.4px 29px,#23232a 2.5px,transparent 3px),radial-gradient(circle at 16.8px 26.4px,#fff 5px,transparent 5.5px),radial-gradient(circle at 31.2px 26.4px,#fff 5px,transparent 5.5px)}
+#pet.think::after{content:"💭";right:auto;left:70%;top:-22px}
+#pet.happy::after{content:"✨"}
+#pet.love::after{content:"💕"}
+@media (prefers-reduced-motion:no-preference){#pet.type{animation:none}#pet.think{animation:tilt 1.4s infinite}#pet.happy,#pet.love{animation:hop .5s 3}}
+@keyframes hop{50%{transform:translateY(-12px)}}
+textarea:focus,textarea:focus-visible{outline:none}
+#bar:focus-within{box-shadow:0 4px 16px rgba(77,181,255,.35)}
+.praise{margin-top:8px;font-weight:700}
+#pet.tea::after{content:"🍵";right:55%;top:22px}
+#pet.nip::after{content:"🌿";right:60%;top:20px}
+#pet.yarn::after{content:"🧶";right:80%;top:26px}
+@media (prefers-reduced-motion:no-preference){#pet.tea::after{animation:sip 1.5s 3}#pet.nip{animation:tilt .5s 9}#pet.nip::after{animation:tilt .3s 15}#pet.yarn::after{animation:roll 1.5s 3}}
+@keyframes sip{50%{transform:translate(12px,-4px) rotate(30deg)}}
+@keyframes roll{50%{transform:translateX(-40px) rotate(-360deg)}}
+#scene{position:relative;flex:none;height:190px;overflow:hidden;background:linear-gradient(var(--side) 72%,#b98a5e 72%)}
+#scene>span{position:absolute;font-size:42px}
+#scene #pet{right:auto;left:calc(50% - 24px);bottom:62px;scale:1.6}
+#stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:6px;font-size:14px;font-weight:700}
+#stats meter{width:60px}
+#care{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+#care button{padding:4px 12px;font-size:15px}
+#bar{margin-top:14px}
+#pet.food::after{content:"🐟";right:60%;top:22px}
+#pet.nap::after{content:"💤";right:auto;left:70%;top:-18px}
+#scene.dirty #pet::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 68%,#7a5230 4px,transparent 5px),radial-gradient(circle at 70% 30%,#7a5230 3px,transparent 4px),radial-gradient(circle at 66% 78%,#7a5230 5px,transparent 6px)}
+#pet.bath::before{display:none}
+#pet.bath::after{content:"🫧🛁";right:auto;left:-4px;top:24px;font-size:26px}
+</style>
+</head>
+<body>
+<aside><h1>CatGPT</h1><button id="new">✨ New chat</button><div id="list"></div></aside>
+<main>
+<div id="log" aria-live="polite"></div>
+<div id="bar"><div id="pet" aria-hidden="true"></div><textarea id="q" rows="2" placeholder="Type your question here… 🐾" aria-label="Message"></textarea><button id="send">Send</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let chats=[],cur=null,ctl=null;
+try{const s=JSON.parse(localStorage.getItem('catgpt'));if(Array.isArray(s))chats=s}catch(e){}
+const save=()=>{try{localStorage.setItem('catgpt',JSON.stringify(chats.slice(0,30)))}catch(e){}};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
+function fill(n,text){n.textContent='';text.split('```').forEach((part,i)=>{
+ if(i%2)n.append(el('pre','',part.replace(/^[\w+-]*\n/,'')));
+ else part.split('**').forEach((t,j)=>n.append(j%2?el('strong','',t):t))})}
+function draw(){
+ $('list').textContent='';
+ chats.forEach(c=>{const b=el('button',c===cur?'on':'',c.title);b.onclick=()=>{if(ctl)return;cur=c;draw()};$('list').append(b)});
+ const log=$('log');log.textContent='';
+ if(!cur){const d=el('div');d.id='empty';d.append(el('h2','','Hi Kitty! What shall we chat about? 🐾'));log.append(d);return}
+ cur.messages.forEach((m,i)=>{const d=el('div','msg '+(m.role==='user'?'user':'bot'));fill(d,m.content);
+  if(m.praise)d.append(el('div','praise',m.praise));
+  const ask=m.role==='assistant'&&cur.messages[i-1]?.content;
+  if(ask&&/you\s?tube|\bvideos?\b/i.test(ask)){const a=el('a','yt','▶ Watch on YouTube');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(ask);a.target='_blank';a.rel='noopener';d.append(el('br'),a)}
+  log.append(d)});
+ log.scrollTop=log.scrollHeight}
+async function send(text){
+ text=(text||$('q').value).trim();if(!text||ctl)return;
+ if(!cur){cur={title:text.slice(0,40),messages:[]};chats.unshift(cur)}
+ const chat=cur;chat.messages.push({role:'user',content:text});$('q').value='';draw();
+ const out=el('div','msg bot','Thinking…');$('log').append(out);$('log').scrollTop=1e9;
+ ctl=new AbortController();$('send').textContent='Stop';let answer='';react(/love|cute|thank|good (cat|kitty)/i.test(text)?'love':'think');
+ try{
+  const history=chat.messages.slice(-12).map(m=>({role:m.role,content:m.content}));
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history}),signal:ctl.signal});
+  if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};
+  answer=(await r.json()).text;
+ }catch(e){
+  
+  if(!answer){answer=ctl.signal.aborted?'Stopped.':e.code==='rate_limited'?'Too many requests. Wait a moment, then send again.':'That didn’t work. Try sending again.'}
+ }
+ react(/love|cute|thank|good (cat|kitty)/i.test(text)?'love':'happy',2500);
+ chat.messages.push({role:'assistant',content:answer,praise:compliment()});ctl=null;$('send').textContent='Send';save();draw()}
+let lastName='';try{lastName=localStorage.getItem('catgpt-name')||''}catch(e){}
+function compliment(){
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ lastName=pick(['FabbakerButler','Christine','Greenplanet_','DJ Miss Shelton'].filter(n=>n!==lastName));
+ try{localStorage.setItem('catgpt-name',lastName)}catch(e){}
+ const a='brilliant,kind,sparkly,clever,cheerful,brave,creative,thoughtful,funny,lovely,warm,talented,generous,sunny,wonderful,marvellous,inspiring,gentle,cool,delightful'.split(',');
+ const b='friend,star,human,teammate,legend,gem,helper,dreamer,thinker,champion,ray of sunshine,treasure,hero,companion,joy,inspiration,superstar,listener,adventurer,delight'.split(',');
+ const c=['and this cat purrs to prove it','and that deserves a treat','from whiskers to tail','and the world is nicer for it','every single day','and I would share my sunny spot with you','no doubt about it','and my paws are clapping','more than a full food bowl','and that is the purr-fect truth'];
+ return '💝 '+lastName+', you are a '+pick(a)+' '+pick(b)+', '+pick(c)+'.'}
+let moodTimer,hobby=0;
+setInterval(()=>{if(!ctl&&!$('pet').className)react(['tea','nip','yarn'][hobby++%3],4500)},9000);
+function react(mood,ms){clearTimeout(moodTimer);$('pet').className=mood;if(ms)moodTimer=setTimeout(()=>$('pet').className='',ms)}
+$('q').addEventListener('input',()=>{if(!ctl)react('type',1200)});
+$('send').onclick=()=>ctl?ctl.abort():send();
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+$('new').onclick=()=>{if(ctl)return;cur=null;draw();$('q').focus()};
+draw();
+const room=el('div');room.id='scene';room.innerHTML='<span style="left:6%;top:30px">🪟</span><span style="right:5%;bottom:10px">🪴</span><span style="left:8%;bottom:8px">🧺</span><div id="stats"></div><div id="care"></div>';
+document.querySelector('main').prepend(room);room.append($('pet'));
+let care={food:80,fun:80,energy:80,clean:80,t:Date.now()};
+try{Object.assign(care,JSON.parse(localStorage.getItem('catgpt-care')))}catch(e){}
+function tend(){
+ const d=(Date.now()-care.t)/30000;care.t=Date.now();
+ $('stats').textContent='';
+ ['food','fun','energy','clean'].forEach(k=>{care[k]=Math.max(0,Math.min(100,care[k]-d));const l=el('label','',{food:'Food ',fun:'Fun ',energy:'Energy ',clean:'Clean '}[k]),m=el('meter');m.min=0;m.max=100;m.low=30;m.high=60;m.optimum=100;m.value=care[k];l.append(m);$('stats').append(l)});
+ $('scene').classList.toggle('dirty',care.clean<40);
+ try{localStorage.setItem('catgpt-care',JSON.stringify(care))}catch(e){}}
+[['🐟 Feed','food','food'],['🧶 Play','fun','yarn'],['💤 Nap','energy','nap'],['🛁 Bath','clean','bath']].forEach(([name,key,mood])=>{const b=el('button','',name);b.onclick=()=>{tend();care[key]=Math.min(100,care[key]+(key==='clean'?100:20));tend();react(mood,3000)};$('care').append(b)});
+tend();setInterval(tend,10000);
+</script>
+</body>
+</html>
