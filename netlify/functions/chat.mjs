@@ -15,7 +15,7 @@ export default async (req) => {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      authorization: `Bearer ${process.env.GROQ_API_KEY}`
+      authorization: `Bearer ${process.env.GROQ_API_KEY || process.env.CatGPTea}`
     },
     body: JSON.stringify({
       model: 'openai/gpt-oss-120b',
